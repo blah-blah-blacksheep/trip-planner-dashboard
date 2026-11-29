@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build a trip dashboard from one trip.json.
 
-Outputs (in --out): dashboard.html (artifact-ready fragment), trip.ics, costs.md,
-and trip.pdf when a PDF engine is available.  Also prints clash warnings as JSON.
+Outputs (in --out): dashboard.html (opens in any browser), dashboard.fragment.html (for hosts
+that wrap the page themselves), plan.md (plain text for chat tools), trip.ics, costs.md, and
+trip.pdf when a PDF engine is available. Python 3.8+, standard library only.  Also prints clash warnings as JSON.
 
 Usage:
   python build_trip.py --in trip.json --out ./trip_out            # build everything
@@ -393,6 +394,56 @@ def render(t, warns):
     return "\n".join(h)
 
 
+def plan_md(t, warns):
+    cur = t.get("currency", "INR")
+    trav = t.get("travellers", 1)
+    stops = sorted(t.get("stops", []), key=lambda s: s["from"])
+    legs = sorted(t.get("legs", []), key=lambda l: l["date"])
+    L = [f"# {t.get('title', 'Trip Plan')}", ""]
+    if warns:
+        L += ["## Check before you book", ""] + [f"- **{lv.upper()}**: {m}" for lv, m in warns] + [""]
+    events = [(l["date"], 0, "leg", l) for l in legs] + [(x["from"], 1, "stop", x) for x in stops]
+    events.sort(key=lambda e: (e[0], e[1]))
+    for _, _, kind, x in events:
+        if kind == "leg":
+            L.append(f"### {fd(d(x['date']))}: {x['from']} to {x['to']}")
+            for o in x.get("options", []):
+                tm = f" {o['dep']} to {o['arr']}" if o.get("dep") and o.get("arr") else ""
+                bits = [str(o[k]) for k in ("class", "runs", "note") if o.get(k)]
+                if o.get("fare") is not None:
+                    bits.insert(1 if o.get("class") else 0, money(cur, o["fare"]))
+                nm = f"[{o.get('name', '')}]({o['url']})" if o.get("url") else o.get("name", "")
+                L.append(f"- {'**PICK** ' if o.get('pick') else ''}{o.get('mode', '')}: {nm}{tm}" + (f" ({', '.join(bits)})" if bits else "") + (f" [source: {o['source']}]" if o.get("source") and not o.get("url") else ""))
+            L.append("- Links: " + ", ".join(f"[{n}]({u})" for n, u in leg_links(t, x)))
+            if x.get("note"):
+                L.append(f"- Note: {x['note']}")
+            L.append("")
+        else:
+            span = fd(d(x["from"])) if x["from"] == x["to"] else f"{fd(d(x['from']))} to {fd(d(x['to']))}"
+            L.append(f"### {span}: stay in {x['city']} ({nights(x)} night{'s' if nights(x) != 1 else ''})")
+            if x.get("note"):
+                L.append(x["note"])
+            ven = x.get("venue")
+            if ven:
+                L.append(f"- Venue: [{ven['name']}]({maps_search(ven.get('maps_q') or ven['name'])})")
+            for st in x.get("stay", []):
+                link = st.get("url") or booking_link(x["city"], x["from"], (d(x["to"]) + timedelta(days=1)).isoformat(), trav)
+                pn = money(cur, st["per_night"]) + "/night" if st.get("per_night") is not None else "price: check"
+                L.append(f"- Stay{' (picked)' if st.get('pick') else ''}: [{st.get('name', 'Stay')}]({link}), {st.get('area', '')}, {pn}, [map]({maps_search(st.get('maps_q') or st.get('name', '') + ' ' + x['city'])})")
+            for r in x.get("local", []):
+                L.append(f"- Local: [{r.get('label', 'Route')}]({maps_dir(r['from'], r['to'], r.get('mode', 'transit'))}) ({r.get('mode', 'transit')})")
+            L.append("")
+    c_, rows, total, unknown = costs(t)
+    L += ["## Cost summary", ""] + [f"- {k}: {n}: {money(c_, v) if v is not None else 'not priced'}" for k, n, v in rows]
+    L += ["", f"**Total of priced items: {money(c_, total)}**" + (f" ({unknown} items not priced)" if unknown else ""), ""]
+    for a in t.get("alternates", []):
+        L.append(f"- Alternate for {a.get('for', '')}: {a.get('text', '')}")
+    L += ["", "Timings and fares come from the listed sources and can change. Live seat and room availability was not checked."]
+    if t.get("assumptions"):
+        L.append("Assumptions: " + "; ".join(t["assumptions"]) + ".")
+    return "\n".join(L) + "\n"
+
+
 def make_pdf(frag, path):
     full = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + frag + "</body></html>"
     tmp = path[:-4] + "_print.html"
@@ -424,14 +475,19 @@ def main():
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--no-pdf", action="store_true")
     a = ap.parse_args()
-    t = json.load(open(a.inp, encoding="utf-8"))
+    t = json.load(sys.stdin if a.inp == "-" else open(a.inp, encoding="utf-8"))
     warns = check(t)
     if a.check_only or not a.out:
         print(json.dumps([{"level": lv, "message": m} for lv, m in warns], indent=1))
         return 1 if any(lv == "error" for lv, _ in warns) else 0
     os.makedirs(a.out, exist_ok=True)
     frag = render(t, warns)
-    open(os.path.join(a.out, "dashboard.html"), "w", encoding="utf-8").write(frag)
+    # dashboard.fragment.html: for hosts that wrap the page themselves (for example Claude artifacts).
+    # dashboard.html: complete page that opens in any browser, offline except for the web fonts.
+    open(os.path.join(a.out, "dashboard.fragment.html"), "w", encoding="utf-8").write(frag)
+    open(os.path.join(a.out, "dashboard.html"), "w", encoding="utf-8").write(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + frag + "</body></html>")
+    open(os.path.join(a.out, "plan.md"), "w", encoding="utf-8").write(plan_md(t, warns))
     open(os.path.join(a.out, "trip.ics"), "w", encoding="utf-8", newline="").write(ics(t))
     open(os.path.join(a.out, "costs.md"), "w", encoding="utf-8").write(costs_md(t))
     pdf_ok = None

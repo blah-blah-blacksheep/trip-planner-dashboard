@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "trip.json",
+  "type": "object",
+  "required": ["title", "stops", "legs"],
+  "properties": {
+    "title": {"type": "string"},
+    "region": {"type": "string", "description": "IN, EU, NA, ASIA or another code; picks the link patterns"},
+    "currency": {"type": "string"},
+    "travellers": {"type": "integer", "minimum": 1},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "stops": {"type": "array", "items": {"type": "object", "required": ["city", "from", "to"], "properties": {
+      "city": {"type": "string"}, "from": {"type": "string", "format": "date"}, "to": {"type": "string", "format": "date"},
+      "nights": {"type": "integer"}, "note": {"type": "string"},
+      "event": {"type": "object", "required": ["name", "from", "to"], "properties": {"name": {"type": "string"}, "from": {"type": "string", "format": "date"}, "to": {"type": "string", "format": "date"}}},
+      "fixed": {"type": "array", "items": {"type": "object", "required": ["from", "to"], "properties": {"label": {"type": "string"}, "from": {"type": "string", "description": "YYYY-MM-DD HH:MM"}, "to": {"type": "string", "description": "YYYY-MM-DD HH:MM"}}}},
+      "venue": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "maps_q": {"type": "string"}}},
+      "stay": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "area": {"type": "string"}, "per_night": {"type": "number"}, "url": {"type": "string"}, "maps_q": {"type": "string"}, "pick": {"type": "boolean"}}}},
+      "local": {"type": "array", "items": {"type": "object", "required": ["from", "to"], "properties": {"label": {"type": "string"}, "from": {"type": "string"}, "to": {"type": "string"}, "mode": {"enum": ["transit", "walking", "driving", "bicycling"]}, "est_cost": {"type": "number"}}}}
+    }}},
+    "legs": {"type": "array", "items": {"type": "object", "required": ["date", "from", "to", "options"], "properties": {
+      "date": {"type": "string", "format": "date"}, "from": {"type": "string"}, "to": {"type": "string"}, "region": {"type": "string"}, "note": {"type": "string"},
+      "options": {"type": "array", "items": {"type": "object", "required": ["mode", "name"], "properties": {
+        "mode": {"type": "string"}, "name": {"type": "string"}, "dep": {"type": "string", "description": "HH:MM"}, "arr": {"type": "string", "description": "HH:MM"},
+        "arr_date": {"type": "string", "format": "date"}, "fare": {"type": "number", "description": "per person"}, "class": {"type": "string"}, "runs": {"type": "string"},
+        "note": {"type": "string"}, "url": {"type": "string"}, "source": {"type": "string"}, "pick": {"type": "boolean"}}}}
+    }}},
+    "booking_order": {"type": "array", "items": {"type": "object", "required": ["what"], "properties": {"what": {"type": "string"}, "why": {"type": "string"}}}},
+    "alternates": {"type": "array", "items": {"type": "object", "properties": {"for": {"type": "string"}, "text": {"type": "string"}}}},
+    "sources": {"type": "array", "items": {"type": "object", "required": ["url"], "properties": {"title": {"type": "string"}, "url": {"type": "string"}}}}
+  }
+}
