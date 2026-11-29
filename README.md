@@ -1,6 +1,6 @@
 # trip-planner-dashboard
 
-An instruction pack that turns trip details into one link-rich plan. Give it dates, cities, fixed commitments and preferences, and it returns:
+A Claude skill that turns trip details into one link-rich plan. Give it dates, cities, fixed commitments and preferences, and it returns:
 
 - a timeline with transport options for every leg, each linked to its source and to booking or route-search pages
 - a stay shortlist per city with map links
@@ -9,28 +9,43 @@ An instruction pack that turns trip details into one link-rich plan. Give it dat
 
 It checks your dates for clashes before researching, and it never books anything.
 
-## Works with
+## Install
 
-The workflow lives in one file, `SKILL.md`, written without tool-specific commands. Small config files point each tool at it.
+### Claude (claude.ai or desktop app)
+1. Download this repo as a zip (Code, then Download ZIP).
+2. Make sure `SKILL.md` is at the top level of the zip, not inside an extra folder.
+3. Go to Settings, then Capabilities, then Skills, and upload the zip.
+4. Turn on code execution and web search in the same settings.
 
-| Tool | How it picks it up |
-|---|---|
-| Claude (claude.ai, Claude Code, Agent SDK) | Install as a skill (upload the folder as a zip, or copy it to `~/.claude/skills/trip-planner-dashboard/`) |
-| OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and other agent tools | Open this repo as the project; they read `AGENTS.md`, `.github/copilot-instructions.md`, `GEMINI.md` or `.cursor/rules/` |
-| ChatGPT, Gemini app, other chat apps | Paste the contents of `SKILL.md` into a custom GPT, Gem or project instructions, or at the start of a chat, and attach the `scripts` and `references` files if the app accepts uploads |
+### Claude Code
+Copy the repo folder to `~/.claude/skills/trip-planner-dashboard/`. It then loads in every project.
 
-What changes by tool is capability, not the plan. `SKILL.md` has a table for each case:
-- **No web search:** you paste timetable text, or the plan is built from generated links and every option is marked unverified.
-- **No code execution:** the assistant writes `trip.json` and a plain-text plan, and you run the script yourself.
-- **Text-only chat:** you get `plan.md`, the same plan as markdown.
+### ChatGPT
+Open a new chat and ask it to build a skill from `SKILL.md`, or paste its contents, then select Install. If that fails, paste `docs/single-file-prompt.md` as the instructions instead. Whether your plan can run the script is unconfirmed, so expect a text plan with links unless you attach the script and ask it to run.
 
-Smaller or older models may skip steps. The steps are numbered and the clash check comes first so a model that follows them in order still gets the important part right.
+### Gemini
+Create a Skill in the Gemini web app and paste `docs/single-file-prompt.md` as its instructions. Gemini won't run the script, so you get a text plan. Run the script yourself for the calendar and PDF.
 
-Exact steps for Claude, ChatGPT, Gemini, Cursor and Lovable, and a fallback for any other tool, are in [`docs/SETUP.md`](docs/SETUP.md). The self-contained prompt for chat-only tools is [`docs/single-file-prompt.md`](docs/single-file-prompt.md).
+### Cursor
+Clone the repo into `.cursor/skills/trip-planner-dashboard/` in your project, or `~/.cursor/skills/trip-planner-dashboard/` for all projects. Cursor can run the script, so this gives the full dashboard.
+
+### Lovable
+In Workspace settings, go to Skills and import the GitHub URL or upload the zip. Lovable's docs don't confirm that bundled scripts run, so expect a text plan and run the script yourself.
+
+### Any other tool
+- If it reads `AGENTS.md` (Codex, Copilot, Windsurf and others), open this repo as the project.
+- If it has a custom instructions box, paste `docs/single-file-prompt.md`.
+- Otherwise, paste that file at the start of a chat.
+
+Full details are in [`docs/SETUP.md`](docs/SETUP.md).
 
 ## Use
 
-Ask in plain words, for example: "Plan Dec 1 to 14 in Bangalore, a wedding in Chennai on the 13th, then a film festival in Trivandrum. Trains or sleeper buses only." The assistant asks for anything missing, then researches and builds the outputs.
+Describe your trip in plain words. For example:
+
+> Plan a trip from city A on date X to city B on date Y, with a commitment in city B on date Z. Trains only, sleeper class. Stay near the main venue.
+
+The assistant asks for anything missing, researches the options, and builds the outputs.
 
 To run the builder yourself:
 
@@ -39,7 +54,7 @@ python3 scripts/build_trip.py --in trip.json --out trip_out
 python3 scripts/build_trip.py --in trip.json --check-only     # clash check only
 ```
 
-Python 3.8 or newer, standard library only. The PDF needs WeasyPrint or Chromium and is skipped if neither is installed.
+Python 3.8 or newer, standard library only. The PDF needs WeasyPrint or Chromium and is skipped if neither is installed. Open `dashboard.html` in any browser, and import `trip.ics` into Google, Apple or Outlook calendar.
 
 ## What is inside
 
@@ -47,13 +62,13 @@ Python 3.8 or newer, standard library only. The PDF needs WeasyPrint or Chromium
 - `scripts/build_trip.py`: clash check, dashboard, plain-text plan, calendar, costs, PDF
 - `references/sources.md`: where to search by region
 - `references/schema.md`, `references/trip.schema.json`: the `trip.json` format
-- `assets/example-trip.json`: a worked six-leg trip
+- `assets/example-trip.json`: a worked six-leg example
 - `docs/SETUP.md`, `docs/single-file-prompt.md`: per-tool setup and a paste-in version of the instructions
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`: pointers to `SKILL.md`
 
 ## Limits
 
-Live seat and room availability is not visible to search, so confirm on the booking site before paying. Timings come from aggregator pages and can be out of date. Nothing here has been tested outside Claude; the other tools are supported by design and by their documented config files, so expect to adjust.
+Live seat and room availability can't be checked, so confirm on the booking site before paying. Timings come from search results and can be out of date. The workflow has been tested in Claude only; other tools may produce a text plan instead of the full dashboard.
 
 ## License
 
