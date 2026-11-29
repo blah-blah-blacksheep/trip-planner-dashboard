@@ -26,6 +26,8 @@ What changes by tool is capability, not the plan. `SKILL.md` has a table for eac
 
 Smaller or older models may skip steps. The steps are numbered and the clash check comes first so a model that follows them in order still gets the important part right.
 
+Exact steps for Claude, ChatGPT, Gemini, Cursor and Lovable, and a fallback for any other tool, are in [`docs/SETUP.md`](docs/SETUP.md). The self-contained prompt for chat-only tools is [`docs/single-file-prompt.md`](docs/single-file-prompt.md).
+
 ## Use
 
 Ask in plain words, for example: "Plan Dec 1 to 14 in Bangalore, a wedding in Chennai on the 13th, then a film festival in Trivandrum. Trains or sleeper buses only." The assistant asks for anything missing, then researches and builds the outputs.
@@ -46,6 +48,7 @@ Python 3.8 or newer, standard library only. The PDF needs WeasyPrint or Chromium
 - `references/sources.md`: where to search by region
 - `references/schema.md`, `references/trip.schema.json`: the `trip.json` format
 - `assets/example-trip.json`: a worked six-leg trip
+- `docs/SETUP.md`, `docs/single-file-prompt.md`: per-tool setup and a paste-in version of the instructions
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`: pointers to `SKILL.md`
 
 ## Limits
