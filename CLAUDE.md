@@ -1,3 +1,5 @@
 # Trip planner
 
-When the user asks for a trip plan, itinerary, route, transport options or where to stay, follow `SKILL.md` in this repository. Ignore its YAML header; the steps, the tool-adaptation table and the honesty rules apply as written. Use `scripts/build_trip.py` to build outputs and `references/` for sources and the trip.json format.
+For Claude: the full skill, with a script that builds a dashboard, calendar, PDF and cost summary, is in `claude-skill/`. Follow `claude-skill/SKILL.md`.
+
+For every other tool reading this file: follow `universal.md` at the repository root instead.

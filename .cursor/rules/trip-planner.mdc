@@ -1,5 +1,0 @@
----
-description: Plan multi-city trips with transport, stays, Google Maps links, costs, calendar and PDF. Use for itineraries and travel planning requests.
-alwaysApply: false
----
-Follow `SKILL.md` at the repository root. Ignore its YAML header. Use `scripts/build_trip.py` and the files in `references/`.

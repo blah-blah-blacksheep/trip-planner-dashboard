@@ -1,74 +1,48 @@
 # trip-planner-dashboard
 
-A Claude skill that turns trip details into one link-rich plan. Give it dates, cities, fixed commitments and preferences, and it returns:
+Give an AI assistant your trip, dates, places, commitments and preferences, and get back a plan with a transport option for every leg, a stay shortlist per city, local Google Maps routes, and a cost summary. It checks your dates for clashes before researching, and it never books anything.
 
-- a timeline with transport options for every leg, each linked to its source and to booking or route-search pages
-- a stay shortlist per city with map links
-- Google Maps routes for local travel
-- a cost summary, a calendar file (.ics), a PDF, and a plain-text version of the plan
+There are two ways to use it. Pick one.
 
-It checks your dates for clashes before researching, and it never books anything.
+## 1. Claude: the full dashboard
 
-## Install
+Use `claude-skill/`. It includes a script that builds a real dashboard page, a calendar file (`.ics`), a PDF and a cost table, and Claude runs that script itself.
 
-### Claude (claude.ai or desktop app)
-1. Download this repo as a zip (Code, then Download ZIP).
-2. Make sure `SKILL.md` is at the top level of the zip, not inside an extra folder.
-3. Go to Settings, then Capabilities, then Skills, and upload the zip.
-4. Turn on code execution and web search in the same settings.
+- **claude.ai or the Claude desktop app:** zip the contents of `claude-skill/` so `SKILL.md` is at the top of the zip, not inside an extra folder. Go to Settings, then Capabilities, then Skills, and upload it. Turn on code execution and web search.
+- **Claude Code:** copy `claude-skill/` to `~/.claude/skills/trip-planner-dashboard/`. It loads automatically in every project after that.
 
-### Claude Code
-Copy the repo folder to `~/.claude/skills/trip-planner-dashboard/`. It then loads in every project.
+## 2. Every other AI tool: one file, paste and go
 
-### ChatGPT
-Open a new chat and ask it to build a skill from `SKILL.md`, or paste its contents, then select Install. If that fails, paste `docs/single-file-prompt.md` as the instructions instead. Whether your plan can run the script is unconfirmed, so expect a text plan with links unless you attach the script and ask it to run.
+Use `universal.md`. It is one self-contained instructions file with no script and no dependencies, so it works the same way in any chat: ChatGPT, Gemini, Lovable, Cursor, or anything else with a box for custom instructions or a system prompt.
 
-### Gemini
-Create a Skill in the Gemini web app and paste `docs/single-file-prompt.md` as its instructions. Gemini won't run the script, so you get a text plan. Run the script yourself for the calendar and PDF.
+1. Open `universal.md` and copy everything in it.
+2. Paste it wherever that tool takes instructions: a custom GPT's instructions, a Gemini Skill, a Lovable skill, a Cursor rule, or just the first message of a plain chat.
+3. Describe your trip. For example:
 
-### Cursor
-Clone the repo into `.cursor/skills/trip-planner-dashboard/` in your project, or `~/.cursor/skills/trip-planner-dashboard/` for all projects. Cursor can run the script, so this gives the full dashboard.
+   > Plan a trip from city A on date X to city B on date Y, with a commitment in city B on date Z. Trains only, sleeper class. Stay near the main venue.
 
-### Lovable
-In Workspace settings, go to Skills and import the GitHub URL or upload the zip. Lovable's docs don't confirm that bundled scripts run, so expect a text plan and run the script yourself.
+You'll get the plan as readable text: a timeline with linked transport options, a stay shortlist, local routes, and a cost summary. It won't produce a dashboard page, a calendar file or a PDF, because those need code running somewhere, and `universal.md` is built to work with nothing but text in and text out.
 
-### Any other tool
-- If it reads `AGENTS.md` (Codex, Copilot, Windsurf and others), open this repo as the project.
-- If it has a custom instructions box, paste `docs/single-file-prompt.md`.
-- Otherwise, paste that file at the start of a chat.
+A few tools (Cursor, GitHub Copilot, Codex, and others that read repo files automatically) will also pick up `universal.md` on their own if you open this whole repo as a project, through `AGENTS.md` and `GEMINI.md`. You don't need to do anything extra for those.
 
-Full details are in [`docs/SETUP.md`](docs/SETUP.md).
-
-## Use
-
-Describe your trip in plain words. For example:
-
-> Plan a trip from city A on date X to city B on date Y, with a commitment in city B on date Z. Trains only, sleeper class. Stay near the main venue.
-
-The assistant asks for anything missing, researches the options, and builds the outputs.
-
-To run the builder yourself:
+## Running the Claude script yourself
 
 ```
-python3 scripts/build_trip.py --in trip.json --out trip_out
-python3 scripts/build_trip.py --in trip.json --check-only     # clash check only
+python3 claude-skill/scripts/build_trip.py --in trip.json --out trip_out
+python3 claude-skill/scripts/build_trip.py --in trip.json --check-only   # clash check only
 ```
 
-Python 3.8 or newer, standard library only. The PDF needs WeasyPrint or Chromium and is skipped if neither is installed. Open `dashboard.html` in any browser, and import `trip.ics` into Google, Apple or Outlook calendar.
+Python 3.8 or newer, standard library only. The PDF step needs WeasyPrint or Chromium and is skipped with a note if neither is installed. Open `dashboard.html` in any browser, and import `trip.ics` into Google, Apple or Outlook calendar. The `trip.json` format is in `claude-skill/references/schema.md`, with an example at `claude-skill/assets/example-trip.json`.
 
 ## What is inside
 
-- `SKILL.md`: the workflow, tool-adaptation table and honesty rules
-- `scripts/build_trip.py`: clash check, dashboard, plain-text plan, calendar, costs, PDF
-- `references/sources.md`: where to search by region
-- `references/schema.md`, `references/trip.schema.json`: the `trip.json` format
-- `assets/example-trip.json`: a worked six-leg example
-- `docs/SETUP.md`, `docs/single-file-prompt.md`: per-tool setup and a paste-in version of the instructions
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`: pointers to `SKILL.md`
+- `claude-skill/`: the Claude skill — `SKILL.md`, `scripts/build_trip.py`, `references/`, `assets/example-trip.json`
+- `universal.md`: the one-file version for every other tool
+- `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`: pointers for tools that read repository files automatically
 
 ## Limits
 
-Live seat and room availability can't be checked, so confirm on the booking site before paying. Timings come from search results and can be out of date. The workflow has been tested in Claude only; other tools may produce a text plan instead of the full dashboard.
+Live seat and room availability can't be checked by search, so confirm on the booking site before paying. Timings come from search results and can be out of date. The Claude skill has been tested; `universal.md` has not yet been tried across every tool it's written for.
 
 ## License
 
