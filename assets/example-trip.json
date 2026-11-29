@@ -1,0 +1,40 @@
+{
+  "title": "Kerala Trip Plan",
+  "region": "IN",
+  "currency": "INR",
+  "travellers": 1,
+  "assumptions": ["Overnight Bangalore to Trivandrum on Dec 15 because Dec 14 ends at 10 pm", "Nights counted as the listed stay days"],
+  "stops": [
+    {"city": "Bangalore", "from": "2026-12-01", "to": "2026-12-12", "note": "Home base."},
+    {"city": "Chennai", "from": "2026-12-13", "to": "2026-12-13", "note": "Wedding in the evening.",
+     "fixed": [{"label": "Wedding event", "from": "2026-12-13 18:00", "to": "2026-12-13 22:00"}]},
+    {"city": "Bangalore", "from": "2026-12-14", "to": "2026-12-15",
+     "fixed": [{"label": "Commitment", "from": "2026-12-14 14:00", "to": "2026-12-14 22:00"}]},
+    {"city": "Trivandrum", "from": "2026-12-16", "to": "2026-12-19", "note": "Film festival days, then a free day.",
+     "event": {"name": "IFFK", "from": "2026-12-11", "to": "2026-12-18"},
+     "venue": {"name": "Tagore Theatre, Thiruvananthapuram"},
+     "stay": [{"name": "Example stay near Vazhuthacaud", "area": "Vazhuthacaud", "per_night": 2500, "pick": true}],
+     "local": [{"label": "Station to Tagore Theatre", "from": "Thiruvananthapuram Central Railway Station", "to": "Tagore Theatre, Thiruvananthapuram", "mode": "transit", "est_cost": 100}]},
+    {"city": "Varkala", "from": "2026-12-20", "to": "2026-12-22"},
+    {"city": "Kochi", "from": "2026-12-23", "to": "2026-12-26"},
+    {"city": "Trivandrum", "from": "2026-12-27", "to": "2026-12-27", "nights": 1}
+  ],
+  "legs": [
+    {"date": "2026-12-13", "from": "Bangalore", "to": "Chennai", "options": [
+      {"mode": "train", "name": "Vande Bharat 20663", "dep": "07:45", "arr": "12:30", "fare": 995, "class": "CC", "runs": "Sun", "pick": true,
+       "url": "https://confirmtkt.com/trains/bengaluru-to-chennai-train-tickets", "source": "ConfirmTkt"}]},
+    {"date": "2026-12-14", "from": "Chennai", "to": "Bangalore", "options": [
+      {"mode": "train", "name": "Shatabdi 12007", "dep": "06:00", "arr": "10:30", "fare": 900, "class": "CC", "pick": true,
+       "url": "https://www.railmitra.com/blog/chennai-to-bangalore-train-guide-timings-stations", "source": "RailMitra"}]},
+    {"date": "2026-12-15", "from": "Bangalore", "to": "Trivandrum", "options": [
+      {"mode": "bus", "name": "VKV Travels AC sleeper", "dep": "17:30", "arr": "06:05", "arr_date": "2026-12-16", "fare": 1290, "pick": true, "source": "AbhiBus"},
+      {"mode": "train", "name": "Kanyakumari Express 16526", "dep": "20:10", "arr": "12:00", "arr_date": "2026-12-16", "class": "SL/3A", "fare": 1100, "source": "ConfirmTkt"}]},
+    {"date": "2026-12-20", "from": "Trivandrum", "to": "Varkala", "options": [
+      {"mode": "train", "name": "Any morning local", "note": "about 35 to 60 min, no reservation", "fare": 40, "pick": true, "source": "ixigo"}]},
+    {"date": "2026-12-23", "from": "Varkala", "to": "Kochi", "options": [
+      {"mode": "train", "name": "Jan Shatabdi 12076", "dep": "06:33", "arr": "09:10", "fare": 310, "class": "CC", "pick": true, "source": "ixigo"}]},
+    {"date": "2026-12-27", "from": "Kochi", "to": "Trivandrum", "options": [
+      {"mode": "train", "name": "Vande Bharat 20631", "dep": "11:43", "arr": "15:05", "fare": 900, "pick": true, "source": "RailYatri"}]}
+  ],
+  "sources": [{"title": "IFFK dates, Onmanorama", "url": "https://www.onmanorama.com/entertainment/entertainment-news/2026/10/29/iffk-round-the-clock-screening-thiruvananthapuram-kerala-film-festival.html"}]
+}
